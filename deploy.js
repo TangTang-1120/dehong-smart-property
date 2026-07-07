@@ -94,10 +94,10 @@ async function main() {
     git(`git -c user.name=tangtang -c user.email=tangtang@users.noreply.github.com commit -m "${msg}"`);
   }
 
-  console.log('>>> 推送到 GitHub（可能需要 10-30 秒）...');
+  console.log('>>> 推送到 GitHub（约 71MB，首次上传可能需要 2-5 分钟，请耐心等待）...');
   execSync(
-    `git -c http.proxy= -c https.proxy= push https://x-access-token:${token}@github.com/${user}/${REPO_NAME}.git HEAD:main --force`,
-    { env: gitEnv(), stdio: 'inherit', timeout: 120000 },
+    `git -c http.proxy= -c https.proxy= push --progress https://x-access-token:${token}@github.com/${user}/${REPO_NAME}.git HEAD:main --force`,
+    { env: gitEnv(), stdio: 'inherit', timeout: 600000 },
   );
   console.log('>>> 推送成功');
 
