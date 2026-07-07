@@ -33,12 +33,46 @@ function getCreds() {
   return { user, token };
 }
 
-function gitEnv() {
-  return cleanEnv({ GIT_DIR, GIT_WORK_TREE: PROJECT_DIR });
+function gitEnv(useProxy = false) {
+  const base = { GIT_DIR, GIT_WORK_TREE: PROJECT_DIR, GIT_TERMINAL_PROMPT: '0' };
+  return useProxy ? { ...process.env, ...base } : cleanEnv(base);
 }
 
-function git(cmd) {
-  execSync(cmd, { env: gitEnv(), stdio: 'inherit' });
+function git(cmd, useProxy = false) {
+  execSync(cmd, { env: gitEnv(useProxy), stdio: 'inherit' });
+}
+
+function redact(msg, token) {
+  return String(msg).split(token).join('***');
+}
+
+function testNetwork() {
+  try {
+    execSync('curl -sI --connect-timeout 10 https://github.com', {
+      encoding: 'utf8',
+      stdio: ['pipe', 'pipe', 'pipe'],
+      env: process.env,
+    });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function gitPush(user, token, useProxy) {
+  const auth = Buffer.from(`x-access-token:${token}`).toString('base64');
+  const proxyCfg = useProxy ? '' : '-c http.proxy= -c https.proxy= ';
+  const cmd = [
+    proxyCfg + 'git',
+    '-c', `http.extraHeader=Authorization: Basic ${auth}`,
+    '-c', 'http.lowSpeedLimit=1000',
+    '-c', 'http.lowSpeedTime=300',
+    'push', '--progress',
+    `https://github.com/${user}/${REPO_NAME}.git`,
+    'HEAD:main', '--force',
+  ].join(' ');
+
+  execSync(cmd, { env: gitEnv(useProxy), stdio: 'inherit', timeout: 600000 });
 }
 
 function api(method, url, token, body) {
@@ -79,26 +113,52 @@ async function main() {
   const { user, token } = getCreds();
   console.log('>>> GitHub 用户:', user);
 
+  console.log('>>> 检测网络...');
+  if (!testNetwork()) {
+    console.log('>>> 警告: 无法连接 github.com，请确认已开启 VPN 或代理');
+  } else {
+    console.log('>>> 网络正常');
+  }
+
   if (!fs.existsSync(GIT_DIR)) {
     console.log('>>> 初始化 Git...');
-    execSync(`git init "${GIT_DIR}"`, { env: gitEnv() });
+    execSync(`git init "${GIT_DIR}"`, { env: gitEnv(false) });
   }
 
   console.log('>>> 提交本地更改...');
-  git('git add -A');
+  git('git add -A', false);
   try {
-    git('git diff --cached --quiet');
+    git('git diff --cached --quiet', false);
     console.log('>>> 无新更改');
   } catch {
     const msg = `更新: 德宏州智慧物业管理平台 ${new Date().toISOString().slice(0, 10)}`;
-    git(`git -c user.name=tangtang -c user.email=tangtang@users.noreply.github.com commit -m "${msg}"`);
+    git(`git -c user.name=tangtang -c user.email=tangtang@users.noreply.github.com commit -m "${msg}"`, false);
   }
 
-  console.log('>>> 推送到 GitHub（约 71MB，首次上传可能需要 2-5 分钟，请耐心等待）...');
-  execSync(
-    `git -c http.proxy= -c https.proxy= push --progress https://x-access-token:${token}@github.com/${user}/${REPO_NAME}.git HEAD:main --force`,
-    { env: gitEnv(), stdio: 'inherit', timeout: 600000 },
-  );
+  console.log('>>> 推送到 GitHub（约 71MB，首次上传可能需要 2-5 分钟）...');
+
+  const modes = [
+    { label: '系统网络', useProxy: true },
+    { label: '直连（无代理）', useProxy: false },
+  ];
+
+  let pushed = false;
+  let lastErr;
+  for (const mode of modes) {
+    try {
+      console.log(`>>> 尝试${mode.label}...`);
+      gitPush(user, token, mode.useProxy);
+      pushed = true;
+      break;
+    } catch (err) {
+      lastErr = err;
+      console.log(`>>> ${mode.label}失败，${mode === modes[0] ? '换另一种方式重试' : '请检查网络'}`);
+    }
+  }
+
+  if (!pushed) {
+    throw new Error(redact(lastErr.message, token));
+  }
   console.log('>>> 推送成功');
 
   console.log('>>> 启用 GitHub Pages...');
@@ -115,7 +175,7 @@ async function main() {
       });
       console.log('>>> Pages 已更新');
     }
-  } catch (e) {
+  } catch {
     console.log('>>> Pages 自动配置跳过（可稍后在 GitHub 仓库 Settings → Pages 手动开启）');
   }
 
@@ -130,5 +190,9 @@ async function main() {
 
 main().catch((err) => {
   console.error('\n部署失败:', err.message);
+  console.error('\n排查建议:');
+  console.error('  1. 确认 VPN/代理已开启，能打开 https://github.com');
+  console.error('  2. 终端测试: curl -I https://github.com');
+  console.error('  3. 网络正常后重新运行: node deploy.js');
   process.exit(1);
 });
