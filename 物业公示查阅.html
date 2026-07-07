@@ -1,0 +1,1045 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>物业公示查阅 - 德宏州智慧物业管理平台</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;background:#fff;color:#333;min-height:100vh;padding-top:60px}
+
+/* ===== 顶部导航 - 统一首页规范 ===== */
+.header{position:fixed;top:0;left:0;right:0;background:#fff;z-index:1000;border-bottom:1px solid #f0f0f0}
+.header-inner{max-width:1440px;margin:0 auto;padding:0 20px;height:60px;display:flex;align-items:center;justify-content:space-between}
+.logo-area{display:flex;align-items:center;gap:10px}
+.logo-icon{width:36px;height:36px;border-radius:8px;object-fit:cover;box-shadow:0 4px 12px rgba(5,165,90,.3)}
+.logo-text{font-size:18px;font-weight:600;color:#000}
+.header-sub{font-size:13px;color:#999;margin-left:16px;padding-left:16px;border-left:1px solid #e0e0e0}
+.header-back{display:flex;align-items:center;gap:6px;color:#666;font-size:14px;cursor:pointer;padding:6px 16px;border-radius:8px;border:1px solid #e0e0e0;background:#fff;transition:all .2s;text-decoration:none;white-space:nowrap}
+.header-back:hover{color:#05a55a;border-color:#05a55a;background:rgba(5,165,90,.04)}
+
+/* ===== 页面容器 ===== */
+.page-wrap{max-width:1440px;margin:0 auto;padding:48px 20px}
+
+/* ===== 视图切换（列表/详情）===== */
+#list-view{}
+#detail-view{display:none}
+
+/* ===== 页头 ===== */
+.page-head{margin-bottom:32px;background:linear-gradient(135deg,#e6f7ef 0%,#d4f0e2 50%,#e6f7ef 100%);border-radius:16px;padding:32px 36px;border:1px solid #c6eed8}
+.page-head-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.page-title{font-size:28px;font-weight:700;color:#1a1a1a;display:flex;align-items:center;gap:10px;padding-left:18px;position:relative}
+.page-title::before{content:'';position:absolute;left:0;top:50%;transform:translateY(-50%);display:inline-block;width:5px;height:28px;background:#05a55a;border-radius:3px}
+.page-desc{font-size:15px;color:#64748b;line-height:1.8;padding-left:18px}
+
+/* ===== 搜索/筛选栏 ===== */
+.filter-bar{background:#fff;border-radius:12px;padding:16px 28px;margin-bottom:28px;display:flex;align-items:center;gap:14px;box-shadow:0 1px 4px rgba(0,0,0,.04);border:1px solid #e8ecf0}
+.filter-input-group{display:flex;align-items:center;border:1px solid #d0d5dd;border-radius:10px;overflow:hidden;flex:1;min-width:0;transition:border-color .2s,box-shadow .2s;background:#fff}
+.filter-input-group:focus-within{border-color:#05a55a;box-shadow:0 0 0 3px rgba(5,165,90,.08)}
+.filter-label{padding:9px 18px;background:#f8fafc;border-right:1px solid #e4e8ef;font-size:14px;color:#555;font-weight:500;white-space:nowrap}
+.filter-input-group input{border:none;flex:1;padding:9px 16px;font-size:14px;color:#333;outline:none;min-width:0;font-family:inherit;background:#fff}
+.filter-bar select{border:1px solid #d0d5dd;border-radius:10px;padding:9px 14px;font-size:14px;color:#333;outline:none;font-family:inherit;transition:border-color .2s;background:#fff;width:140px;flex-shrink:0;-webkit-appearance:none;-moz-appearance:none;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M2 4l4 4 4-4' stroke='%23666' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:calc(100% - 30px) center;background-size:12px;padding-right:44px}
+.filter-bar select:focus{border-color:#05a55a}
+.result-count{font-size:13px;color:#999;white-space:nowrap;flex-shrink:0}
+
+/* ===== 小区卡片列表 ===== */
+.community-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:24px}
+.community-card{background:#fff;border-radius:16px;border:1px solid #e8ecf0;box-shadow:0 1px 4px rgba(0,0,0,.04);transition:all .35s cubic-bezier(.4,0,.2,1);cursor:pointer;overflow:hidden}
+.community-card:hover{transform:translateY(-4px);box-shadow:0 16px 48px rgba(0,0,0,.08);border-color:#d0d5dd}
+.community-card-head{padding:24px 28px;display:flex;align-items:flex-start;gap:20px}
+.community-image{width:110px;height:110px;border-radius:12px;background:linear-gradient(135deg,#e6f7ef,#c6eed8);flex-shrink:0;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.community-image img{width:100%;height:100%;object-fit:cover}
+.community-info{flex:1;min-width:0;display:flex;flex-direction:column;gap:10px;padding-top:4px}
+.community-info-top{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
+.community-name{font-size:20px;font-weight:700;color:#1a1a1a;line-height:1.4}
+.update-badge{display:flex;align-items:center;gap:6px;font-size:13px;color:#888;white-space:nowrap;flex-shrink:0;padding-top:2px}
+.update-badge img{width:16px;height:16px;object-fit:contain}
+.community-company{font-size:15px;color:#555;line-height:1.5}
+.community-location{display:flex;align-items:center;gap:6px;font-size:14px;color:#888}
+.community-location img{width:16px;height:16px;object-fit:contain}
+.status-badge{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:20px;font-size:12px;font-weight:600}
+.status-badge.published{background:#dcfce7;color:#166534;border:1px solid #bbf7d0}
+.status-badge.pending{background:#fef3c7;color:#92400e;border:1px solid #fde68a}
+.status-badge.draft{background:#f1f5f9;color:#475569;border:1px solid #e2e8f0}
+.community-card-body{padding:0 28px 24px}
+.module-tags{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:0}
+.module-tag{display:inline-flex;align-items:center;justify-content:center;gap:4px;padding:7px 10px;border-radius:6px;font-size:13px;background:#f2f7f5;color:#2d8c6c;border:1px solid #d9e8e0;white-space:nowrap;transition:all .2s}
+.module-tag:hover{background:#e8f2ee}
+.module-tag.warn{background:#fef9ec;color:#b45309;border-color:#f5d98a}
+.community-card-footer{padding:16px 28px;border-top:1px solid #f0f3f8;display:flex;align-items:center;justify-content:center}
+.view-detail-btn{font-size:15px;font-weight:600;color:#555;transition:all .2s;display:inline-flex;align-items:center;gap:6px;padding:10px 0}
+.view-detail-btn::after{content:'→';font-size:16px;color:inherit;transition:transform .2s}
+.community-card:hover .view-detail-btn{color:#1a1a1a}
+.community-card:hover .view-detail-btn::after{transform:translateX(3px)}
+
+/* ===== 分页 ===== */
+.pagination{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:36px}
+.page-btn{width:38px;height:38px;border-radius:10px;border:1px solid #e2e8f0;background:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:14px;color:#555;transition:all .2s}
+.page-btn:hover{border-color:#05a55a;color:#05a55a}
+.page-btn.active{background:#05a55a;border-color:#05a55a;color:#fff;font-weight:700}
+.page-btn.disabled{opacity:.4;pointer-events:none}
+
+/* ==================== 详情页 ==================== */
+.detail-back-bar{display:flex;align-items:center;gap:8px;margin-bottom:24px;cursor:pointer;color:#555;font-size:15px;transition:color .2s;width:fit-content}
+.detail-back-bar:hover{color:#05a55a}
+.detail-back-bar .back-icon{font-size:18px}
+
+/* 小区信息头 */
+.detail-head{background:#fff;border-radius:16px;padding:28px 36px;margin-bottom:24px;box-shadow:0 2px 12px rgba(0,0,0,.06);border:1px solid #e8ecf0;display:flex;align-items:flex-start;gap:24px}
+.detail-head-image{position:relative;width:230px;height:180px;border-radius:12px;overflow:hidden;flex-shrink:0;background:#f0f3f8}
+.detail-head-image img{width:100%;height:100%;object-fit:cover}
+.detail-head-image .image-badge{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:rgba(5,165,90,.9);color:#fff;font-size:14px;font-weight:600;padding:8px 20px;border-radius:8px;box-shadow:0 2px 6px rgba(0,0,0,.15)}
+.detail-head-main{flex:1;display:flex;flex-direction:column;gap:14px;min-width:0}
+.detail-head-top{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
+.detail-head-name{font-size:22px;font-weight:700;color:#1a1a1a;line-height:1.3}
+.detail-head-update{font-size:13px;color:#999;white-space:nowrap}
+.detail-head-meta{display:flex;flex-direction:column;gap:8px;font-size:14px;color:#555;line-height:1.5}
+.detail-head-meta .label{color:#999}
+.detail-head-divider{height:1px;background:#f0f3f8;margin:2px 0}
+.detail-head-bottom{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.detail-head-date{font-size:14px;color:#555}
+.detail-head-date .label{color:#999}
+.detail-head-status{font-size:13px;font-weight:600;color:#15803d;background:#f0fdf4;padding:6px 14px;border-radius:20px;border:1px solid #bbf7d0;display:inline-flex;align-items:center;gap:5px}
+
+/* 模块Tab - 胶囊分段导航 */
+.module-tabs{display:flex;flex-wrap:nowrap;align-items:center;background:#f8fafc;border:1px solid #e8ecf0;border-radius:6px;padding:5px;gap:4px;margin-bottom:32px;max-width:100%;overflow-x:auto;scrollbar-width:none}
+.module-tabs::-webkit-scrollbar{display:none}
+.module-tab{flex-shrink:0;padding:10px 18px;border-radius:6px;font-size:14px;color:#64748b;cursor:pointer;transition:all .2s;white-space:nowrap;display:flex;align-items:center;justify-content:center;gap:8px;text-align:center;border:none;background:transparent}
+.module-tab:hover{color:#05a55a;background:rgba(5,165,90,.06)}
+.module-tab.active{background:#05a55a;color:#fff;font-weight:600;box-shadow:0 2px 8px rgba(5,165,90,.25)}
+
+/* 详情内容区 */
+.detail-panel{background:#fff;border-radius:16px;padding:48px;box-shadow:0 2px 12px rgba(0,0,0,.06);border:1px solid #e8ecf0;display:none}
+.detail-panel.active{display:block}
+.dp-section-title{font-size:17px;font-weight:600;color:#1a1a1a;margin-bottom:24px;margin-top:36px;padding-bottom:16px;border-bottom:2px solid #f0faf6;display:flex;align-items:center;gap:10px}
+.dp-section-title::before{content:'';width:4px;height:20px;background:#05a55a;border-radius:2px;flex-shrink:0}
+.dp-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px 52px;margin-bottom:32px}
+.dp-grid.cols-1{grid-template-columns:1fr}
+.dp-grid.cols-3{grid-template-columns:repeat(3,1fr)}
+.dp-item{display:flex;flex-direction:column;gap:8px}
+.dp-item.full{grid-column:1/-1}
+.dp-label{font-size:13px;color:#999;font-weight:500;letter-spacing:.02em}
+.dp-val{font-size:15px;color:#333;line-height:1.7}
+.dp-val.highlight{color:#1a1a1a;font-weight:600}
+.dp-val.long{background:#f9fafb;border-radius:10px;padding:16px 20px;font-size:14px;line-height:1.7;color:#444;border:1px solid #eef1f6}
+
+/* 公示表格 */
+.pub-table-wrap{border:1px solid #e8ecf0;border-radius:12px;overflow:hidden;margin-bottom:28px}
+.pub-table{width:100%;border-collapse:collapse}
+.pub-table thead{background:linear-gradient(90deg,#f0faf6,#f8fafc)}
+.pub-table th{padding:16px 24px;text-align:left;font-size:14px;font-weight:600;color:#444;border-bottom:1px solid #e8ecf0;white-space:nowrap}
+.pub-table td{padding:14px 24px;font-size:14px;color:#555;border-bottom:1px solid #f0f3f8}
+.pub-table tbody tr:last-child td{border-bottom:none}
+.pub-table tbody tr:hover{background:#fafffe}
+
+/* 文件展示 */
+.pub-file-list{margin-top:10px}
+.pub-file-item{display:flex;align-items:center;gap:12px;padding:14px 22px;background:#f9fafb;border:1px solid #e8ecf0;border-radius:10px;margin-bottom:12px;font-size:14px;transition:background .15s}
+.pub-file-item:hover{background:#f0faf6;border-color:#b2dfd9}
+.pub-file-item .file-icon{font-size:20px;flex-shrink:0}
+.pub-file-item .file-name{flex:1;color:#333;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pub-file-item .file-size{font-size:13px;color:#bbb}
+.pub-file-item .file-view{color:#05a55a;font-size:13px;cursor:pointer;font-weight:500;padding:6px 14px;border-radius:6px;border:1px solid #b2dfd9;background:#f0faf6;transition:all .2s}
+.pub-file-item .file-view:hover{background:#05a55a;color:#fff;border-color:#05a55a}
+
+/* 人员卡片 */
+.person-card{display:flex;align-items:center;gap:18px;padding:18px 26px;background:#f9fafb;border-radius:12px;border:1px solid #e8ecf0}
+.person-avatar{width:56px;height:56px;background:linear-gradient(135deg,#dbeafe,#bfdbfe);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0}
+.person-info{flex:1}
+.person-name{font-size:16px;font-weight:700;color:#1a1a1a;margin-bottom:4px}
+.person-title{font-size:13px;color:#888}
+.person-contact{font-size:14px;color:#555;margin-top:6px;display:flex;align-items:center;gap:6px}
+
+/* 概况数字 ===== */
+.stat-row{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;margin-bottom:32px}
+.stat-box{border-radius:12px;padding:24px 28px;text-align:center;border:none}
+.stat-num{font-size:28px;font-weight:700;line-height:1.2}
+.stat-label{font-size:13px;margin-top:6px}
+.stat-box.income{background:linear-gradient(135deg,#e8f5e9,#c8e6c9)}
+.stat-box.income .stat-num{color:#2e7d32}
+.stat-box.income .stat-label{color:#388e3c}
+.stat-box.expense{background:linear-gradient(135deg,#ffebee,#ffcdd2)}
+.stat-box.expense .stat-num{color:#c62828}
+.stat-box.expense .stat-label{color:#d32f2f}
+.stat-box.balance{background:linear-gradient(135deg,#e3f2fd,#bbdefb)}
+.stat-box.balance .stat-num{color:#1565c0}
+.stat-box.balance .stat-label{color:#1976d2}
+.stat-box.usage{background:linear-gradient(135deg,#fff8e1,#ffecb3)}
+.stat-box.usage .stat-num{color:#f57c00}
+.stat-box.usage .stat-label{color:#f9a825}
+.stat-box.parking{background:linear-gradient(180deg,#fff 0%,#e8f5ed 60%,#d4eadd 100%);border-radius:12px;padding:20px 24px;border:none;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.04)}
+.stat-box.parking .stat-num{color:#2a9d5f}
+.stat-box.parking .stat-label{color:#1a1a1a;font-weight:500}
+
+/* 通知提示条 */
+.notice-tip{background:#fffbeb;border:1px solid #fde68a;border-radius:12px;padding:16px 22px;font-size:14px;color:#92400e;line-height:1.8;margin-bottom:20px}
+.info-tip{background:#f0f9ff;border:1px solid #bfdbfe;border-radius:12px;padding:16px 22px;font-size:14px;color:#1e40af;line-height:1.8;margin-bottom:20px}
+
+/* ===== Footer - 统一首页规范 ===== */
+.footer{margin-top:60px;background:#1a1a2e;color:#fff;padding:30px 20px 20px}
+.footer-inner{max-width:1440px;margin:0 auto}
+.footer-simple{text-align:center;padding:16px 0 8px}
+.footer-simple-row{font-size:15px;color:rgba(255,255,255,0.6);line-height:1.8;margin-bottom:8px;display:flex;align-items:center;justify-content:center;flex-wrap:wrap}
+.footer-simple-row span{display:inline-block;white-space:nowrap}
+.footer-simple-divider{display:inline-block;margin:0 12px;color:rgba(255,255,255,0.3);user-select:none}
+.footer-bottom{display:none}
+.footer-grid{display:none}
+
+/* ===== 响应式 ===== */
+@media (max-width:1024px){
+    .detail-head{flex-direction:column}
+    .detail-head-meta{gap:12px}
+    .community-grid{grid-template-columns:repeat(2,1fr);gap:20px}
+}
+@media (max-width:768px){
+    .header-sub{display:none}
+    .page-wrap{padding:24px 16px}
+    .page-head{padding:24px 20px;border-radius:12px}
+    .page-title{font-size:22px}
+    .community-grid{grid-template-columns:1fr}
+    .community-card-head{padding:20px}
+    .community-image{width:80px;height:80px}
+    .community-info-top{flex-direction:column;gap:6px}
+    .update-badge{padding-top:0}
+    .community-name{font-size:18px}
+    .community-card-body{padding:0 20px 20px}
+    .community-card-footer{padding:14px 20px}
+    .module-tags{grid-template-columns:repeat(2,1fr);gap:8px}
+    .module-tag{font-size:12px;padding:6px 8px}
+    .detail-head{flex-direction:column;padding:24px}
+    .detail-head-image{width:100%;height:260px}
+    .detail-head-top{flex-direction:column;gap:8px}
+    .detail-head-update{text-align:left}
+    .detail-pub-info{text-align:left}
+    .stat-row{grid-template-columns:repeat(2,1fr)}
+    .dp-grid{grid-template-columns:1fr}
+    .dp-grid.cols-3{grid-template-columns:1fr}
+    .footer-simple-row{flex-direction:column;gap:2px}
+    .footer-simple-divider{display:none}
+}
+@media (max-width:640px){
+    .community-grid{grid-template-columns:1fr;gap:16px}
+    .stat-row{grid-template-columns:1fr 1fr}
+    .module-tags{grid-template-columns:repeat(2,1fr)}
+    .detail-head-bottom{flex-direction:column;align-items:flex-start;gap:12px}
+}
+</style>
+</head>
+<body>
+
+<!-- ========== 顶部导航 ========== -->
+<header class="header">
+    <div class="header-inner">
+        <div class="logo-area">
+            <a href="style-jd-cloud-icons-v2.html"><img class="logo-icon" src="logo-peacock.png" alt="德宏州" /></a>
+            <span class="logo-text">德宏州智慧物业服务管理平台</span>
+            <span class="header-sub">公示查阅 · 物业公示</span>
+        </div>
+        <a class="header-back" href="style-jd-cloud-icons-v2.html">← 返回首页</a>
+    </div>
+</header>
+
+<!-- ==================== 小区列表视图 ==================== -->
+<div id="list-view">
+<div class="page-wrap">
+
+    <div class="page-head">
+        <div class="page-head-top">
+            <div class="page-title">物业公示查阅</div>
+        </div>
+        <div class="page-desc">查阅各小区物业服务企业填报并经审核通过的公示信息，包括服务收费、合同履行、设施维保、公共收益等内容</div>
+    </div>
+
+    <!-- 搜索筛选 -->
+    <div class="filter-bar">
+        <div class="filter-input-group">
+            <span class="filter-label">小区名称</span>
+            <input type="text" id="search-input" placeholder="搜索公司名称" oninput="filterCommunities()">
+        </div>
+        <select id="filter-area" onchange="filterCommunities()">
+            <option value="">全部地区</option>
+            <option value="芒市">芒市</option>
+            <option value="瑞丽">瑞丽市</option>
+            <option value="盈江">盈江县</option>
+            <option value="梁河">梁河县</option>
+            <option value="陇川">陇川县</option>
+        </select>
+        <span class="result-count" id="result-count">共 6 个小区</span>
+    </div>
+
+    <!-- 小区列表 -->
+    <div class="community-grid" id="community-grid">
+
+        <!-- 卡片1 -->
+        <div class="community-card" onclick="showDetail('q1')" data-status="published" data-area="芒市">
+            <div class="community-card-head">
+                <div class="community-image">
+                    <img src="楼盘小区占位图.png" alt="小区" />
+                </div>
+                <div class="community-info">
+                    <div class="community-info-top">
+                        <div class="community-name">孔雀苑小区（一期）</div>
+                        <div class="update-badge">
+                            <img src="公示更新时间前面的图标.png" alt="更新时间" />
+                            <span>公示更新：2026-06-01</span>
+                        </div>
+                    </div>
+                    <div class="community-company">德宏宏鑫物业服务有限公司</div>
+                    <div class="community-location">
+                        <img src="定位图标.png" alt="定位" />
+                        <span>芒市</span>
+                    </div>
+                </div>
+            </div>
+            <div class="community-card-body">
+                <div class="module-tags">
+                    <span class="module-tag">企业及项目基本情况</span>
+                    <span class="module-tag">合同约定信息</span>
+                    <span class="module-tag">服务履约情况</span>
+                    <span class="module-tag">专项设施设备维保</span>
+                    <span class="module-tag">公共收益收支</span>
+                    <span class="module-tag">车位车库管理使用</span>
+                    <span class="module-tag">房屋装饰装修管理</span>
+                    <span class="module-tag">增值服务经营</span>
+                    <span class="module-tag">住宅专项维修资金</span>
+                </div>
+            </div>
+            <div class="community-card-footer">
+                <div class="view-detail-btn">查看公示详情</div>
+            </div>
+        </div>
+
+        <!-- 卡片2 -->
+        <div class="community-card" onclick="showDetail('q2')" data-status="published" data-area="芒市">
+            <div class="community-card-head">
+                <div class="community-image">
+                    <img src="楼盘小区占位图.png" alt="小区" />
+                </div>
+                <div class="community-info">
+                    <div class="community-info-top">
+                        <div class="community-name">金孔雀花园</div>
+                        <div class="update-badge">
+                            <img src="公示更新时间前面的图标.png" alt="更新时间" />
+                            <span>公示更新：2026-05-28</span>
+                        </div>
+                    </div>
+                    <div class="community-company">芒市金鹿物业服务有限公司</div>
+                    <div class="community-location">
+                        <img src="定位图标.png" alt="定位" />
+                        <span>芒市</span>
+                    </div>
+                </div>
+            </div>
+            <div class="community-card-body">
+                <div class="module-tags">
+                    <span class="module-tag">企业及项目基本情况</span>
+                    <span class="module-tag">合同约定信息</span>
+                    <span class="module-tag">服务履约情况</span>
+                    <span class="module-tag">专项设施设备维保</span>
+                    <span class="module-tag">公共收益收支</span>
+                    <span class="module-tag">车位车库管理使用</span>
+                    <span class="module-tag">房屋装饰装修管理</span>
+                    <span class="module-tag">增值服务经营</span>
+                    <span class="module-tag">住宅专项维修资金</span>
+                </div>
+            </div>
+            <div class="community-card-footer">
+                <div class="view-detail-btn">查看公示详情</div>
+            </div>
+        </div>
+
+        <!-- 卡片3 -->
+        <div class="community-card" onclick="showDetail('q3')" data-status="published" data-area="瑞丽">
+            <div class="community-card-head">
+                <div class="community-image">
+                    <img src="楼盘小区占位图.png" alt="小区" />
+                </div>
+                <div class="community-info">
+                    <div class="community-info-top">
+                        <div class="community-name">瑞丽边城国际</div>
+                        <div class="update-badge">
+                            <img src="公示更新时间前面的图标.png" alt="更新时间" />
+                            <span>公示更新：2026-05-20</span>
+                        </div>
+                    </div>
+                    <div class="community-company">瑞丽市新城物业有限公司</div>
+                    <div class="community-location">
+                        <img src="定位图标.png" alt="定位" />
+                        <span>瑞丽市</span>
+                    </div>
+                </div>
+            </div>
+            <div class="community-card-body">
+                <div class="module-tags">
+                    <span class="module-tag">企业及项目基本情况</span>
+                    <span class="module-tag">合同约定信息</span>
+                    <span class="module-tag">服务履约情况</span>
+                    <span class="module-tag">专项设施设备维保</span>
+                    <span class="module-tag">公共收益收支</span>
+                    <span class="module-tag">车位车库管理使用</span>
+                    <span class="module-tag">房屋装饰装修管理</span>
+                    <span class="module-tag">增值服务经营</span>
+                    <span class="module-tag">住宅专项维修资金</span>
+                </div>
+            </div>
+            <div class="community-card-footer">
+                <div class="view-detail-btn">查看公示详情</div>
+            </div>
+        </div>
+
+        <!-- 卡片4 -->
+        <div class="community-card" onclick="showDetail('q5')" data-status="published" data-area="梁河">
+            <div class="community-card-head">
+                <div class="community-image">
+                    <img src="楼盘小区占位图.png" alt="小区" />
+                </div>
+                <div class="community-info">
+                    <div class="community-info-top">
+                        <div class="community-name">梁河翡翠城</div>
+                        <div class="update-badge">
+                            <img src="公示更新时间前面的图标.png" alt="更新时间" />
+                            <span>公示更新：2026-05-18</span>
+                        </div>
+                    </div>
+                    <div class="community-company">梁河县绿城物业服务有限公司</div>
+                    <div class="community-location">
+                        <img src="定位图标.png" alt="定位" />
+                        <span>梁河县</span>
+                    </div>
+                </div>
+            </div>
+            <div class="community-card-body">
+                <div class="module-tags">
+                    <span class="module-tag">企业及项目基本情况</span>
+                    <span class="module-tag">合同约定信息</span>
+                    <span class="module-tag">服务履约情况</span>
+                    <span class="module-tag">专项设施设备维保</span>
+                    <span class="module-tag">公共收益收支</span>
+                    <span class="module-tag">车位车库管理使用</span>
+                    <span class="module-tag">房屋装饰装修管理</span>
+                    <span class="module-tag">增值服务经营</span>
+                    <span class="module-tag">住宅专项维修资金</span>
+                </div>
+            </div>
+            <div class="community-card-footer">
+                <div class="view-detail-btn">查看公示详情</div>
+            </div>
+        </div>
+
+        <!-- 卡片5 -->
+        <div class="community-card" onclick="showDetail('q7')" data-status="published" data-area="芒市">
+            <div class="community-card-head">
+                <div class="community-image">
+                    <img src="楼盘小区占位图.png" alt="小区" />
+                </div>
+                <div class="community-info">
+                    <div class="community-info-top">
+                        <div class="community-name">德宏·碧水蓝天</div>
+                        <div class="update-badge">
+                            <img src="公示更新时间前面的图标.png" alt="更新时间" />
+                            <span>公示更新：2026-05-15</span>
+                        </div>
+                    </div>
+                    <div class="community-company">德宏宏鑫物业服务有限公司</div>
+                    <div class="community-location">
+                        <img src="定位图标.png" alt="定位" />
+                        <span>芒市</span>
+                    </div>
+                </div>
+            </div>
+            <div class="community-card-body">
+                <div class="module-tags">
+                    <span class="module-tag">企业及项目基本情况</span>
+                    <span class="module-tag">合同约定信息</span>
+                    <span class="module-tag">服务履约情况</span>
+                    <span class="module-tag">专项设施设备维保</span>
+                    <span class="module-tag">公共收益收支</span>
+                    <span class="module-tag">车位车库管理使用</span>
+                    <span class="module-tag">房屋装饰装修管理</span>
+                    <span class="module-tag">增值服务经营</span>
+                    <span class="module-tag">住宅专项维修资金</span>
+                </div>
+            </div>
+            <div class="community-card-footer">
+                <div class="view-detail-btn">查看公示详情</div>
+            </div>
+        </div>
+
+        <!-- 卡片6 -->
+        <div class="community-card" onclick="showDetail('q8')" data-status="published" data-area="瑞丽">
+            <div class="community-card-head">
+                <div class="community-image">
+                    <img src="楼盘小区占位图.png" alt="小区" />
+                </div>
+                <div class="community-info">
+                    <div class="community-info-top">
+                        <div class="community-name">瑞丽明珠花园</div>
+                        <div class="update-badge">
+                            <img src="公示更新时间前面的图标.png" alt="更新时间" />
+                            <span>公示更新：2026-05-10</span>
+                        </div>
+                    </div>
+                    <div class="community-company">瑞丽市新城物业有限公司</div>
+                    <div class="community-location">
+                        <img src="定位图标.png" alt="定位" />
+                        <span>瑞丽市</span>
+                    </div>
+                </div>
+            </div>
+            <div class="community-card-body">
+                <div class="module-tags">
+                    <span class="module-tag">企业及项目基本情况</span>
+                    <span class="module-tag">合同约定信息</span>
+                    <span class="module-tag">服务履约情况</span>
+                    <span class="module-tag">专项设施设备维保</span>
+                    <span class="module-tag">公共收益收支</span>
+                    <span class="module-tag">车位车库管理使用</span>
+                    <span class="module-tag">房屋装饰装修管理</span>
+                    <span class="module-tag">增值服务经营</span>
+                    <span class="module-tag">住宅专项维修资金</span>
+                </div>
+            </div>
+            <div class="community-card-footer">
+                <div class="view-detail-btn">查看公示详情</div>
+            </div>
+        </div>
+
+    </div><!-- /community-grid -->
+
+
+</div>
+</div><!-- /#list-view -->
+
+
+<!-- ==================== 详情视图 ==================== -->
+<div id="detail-view">
+<div class="page-wrap">
+
+    <div class="detail-back-bar" onclick="showList()">
+        <span class="back-icon">←</span> 返回小区列表
+    </div>
+
+    <!-- 小区信息头 -->
+    <div class="detail-head">
+        <div class="detail-head-image">
+            <img src="楼盘小区占位图.png" alt="孔雀苑小区（一期）" />
+            <div class="image-badge">公示中</div>
+        </div>
+        <div class="detail-head-main">
+            <div class="detail-head-top">
+                <div class="detail-head-name">孔雀苑小区（一期）</div>
+                <div class="detail-head-update">本次更新：2026-06-01</div>
+            </div>
+            <div class="detail-head-meta">
+                <div><span class="label">物业企业：</span>德宏宏鑫物业服务有限公司</div>
+                <div><span class="label">所在地区：</span>云南省德宏州芒市</div>
+            </div>
+            <div class="detail-head-divider"></div>
+            <div class="detail-head-bottom">
+                <div class="detail-head-date"><span class="label">审核通过时间：</span>2026-06-01</div>
+                <div class="detail-head-status">审核通过 · 已公示</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 模块Tab -->
+    <div class="module-tabs">
+        <div class="module-tab active" onclick="switchTab(0)">企业及项目基本情况</div>
+        <div class="module-tab" onclick="switchTab(1)">合同约定信息</div>
+        <div class="module-tab" onclick="switchTab(2)">服务履约情况</div>
+        <div class="module-tab" onclick="switchTab(3)">专项设施设备维保</div>
+        <div class="module-tab" onclick="switchTab(4)">公共收益收支管理</div>
+        <div class="module-tab" onclick="switchTab(5)">车位车库管理使用</div>
+        <div class="module-tab" onclick="switchTab(6)">房屋装饰装修管理</div>
+        <div class="module-tab" onclick="switchTab(7)">增值服务经营</div>
+        <div class="module-tab" onclick="switchTab(8)">住宅专项维修资金</div>
+    </div>
+
+    <!-- ===== Tab 0：企业及项目基本情况 ===== -->
+    <div class="detail-panel active" id="tab-0">
+        <div class="dp-section-title">物业服务企业及项目基本信息</div>
+        <div class="dp-grid">
+            <div class="dp-item">
+                <div class="dp-label">物业服务人</div>
+                <div class="dp-val highlight">德宏宏鑫物业服务有限公司</div>
+            </div>
+            <div class="dp-item">
+                <div class="dp-label">统一社会信用代码</div>
+                <div class="dp-val">91533100MA6PXXXX0X</div>
+            </div>
+            <div class="dp-item">
+                <div class="dp-label">信用评价等级</div>
+                <div class="dp-val"><span style="color:#059669;font-weight:600">A级（信用优秀）</span></div>
+            </div>
+            <div class="dp-item">
+                <div class="dp-label">营业执照照片</div>
+                <div class="dp-val"><span class="pub-file-item" style="background:none;border:none;padding:0;margin:0"><span class="file-icon">🖼️</span><span class="file-name">营业执照.jpg</span><span class="file-view">查看</span></span></div>
+            </div>
+            <div class="dp-item">
+                <div class="dp-label">项目负责人</div>
+                <div class="dp-val highlight">李建华</div>
+            </div>
+            <div class="dp-item">
+                <div class="dp-label">在岗状态</div>
+                <div class="dp-val"><span style="color:#059669;font-weight:600">● 在岗</span></div>
+            </div>
+            <div class="dp-item">
+                <div class="dp-label">负责人联系方式</div>
+                <div class="dp-val">139-8822-1234</div>
+            </div>
+        </div>
+        <div class="dp-section-title">投诉处理流程及办理时限</div>
+        <div class="dp-grid cols-1">
+            <div class="dp-item">
+                <div class="dp-label">物业服务投诉电话</div>
+                <div class="dp-val highlight" style="font-size:18px;color:#e53935">📞 0692-2123459</div>
+            </div>
+            <div class="dp-item">
+                <div class="dp-label">投诉处理流程</div>
+                <div class="dp-val long">业主通过电话/微信/前台提交投诉 → 客服登记并派单（1小时内） → 责任部门现场核实（24小时内） → 制定整改方案 → 整改落实 → 回访业主确认（3个工作日内闭环）</div>
+            </div>
+            <div class="dp-item">
+                <div class="dp-label">办理时限</div>
+                <div class="dp-val long">一般投诉3个工作日内处理，紧急投诉24小时内响应</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== Tab 1：合同约定信息 ===== -->
+    <div class="detail-panel" id="tab-1">
+        <div class="dp-section-title">物业服务合同及备案情况</div>
+        <div class="dp-grid">
+            <div class="dp-item">
+                <div class="dp-label">合同编号</div>
+                <div class="dp-val highlight">DH-ZB-2024-0068</div>
+            </div>
+            <div class="dp-item">
+                <div class="dp-label">合同期限</div>
+                <div class="dp-val">2024.01.01 — 2026.12.31</div>
+            </div>
+            <div class="dp-item">
+                <div class="dp-label">备案情况</div>
+                <div class="dp-val"><span style="color:#059669;font-weight:600">已备案</span></div>
+            </div>
+        </div>
+        <div class="dp-section-title">物业服务合同</div>
+        <div class="pub-file-list">
+            <div class="pub-file-item"><span class="file-icon">📄</span><span class="file-name">孔雀苑小区物业服务合同（2024-2026）.pdf</span><span class="file-size">5.2MB</span><span class="file-view">查看</span></div>
+        </div>
+
+        <div class="dp-section-title">服务内容、服务等级标准与收费标准</div>
+        <div class="dp-grid cols-1">
+            <div class="dp-item">
+                <div class="dp-label">服务内容</div>
+                <div class="dp-val long">物业管理区域内的公共秩序维护、保洁服务、绿化养护、共用部位及共用设施设备的日常运行维护、车辆停放管理等</div>
+            </div>
+            <div class="dp-item">
+                <div class="dp-label">服务等级标准</div>
+                <div class="dp-val">云南省物业管理服务等级标准（二级）</div>
+            </div>
+        </div>
+
+        <div class="dp-section-title">收费项目与标准</div>
+        <div class="pub-table-wrap">
+            <table class="pub-table">
+                <thead><tr><th>收费项目</th><th>收费标准</th><th>收费方式</th><th>计费起始时间</th></tr></thead>
+                <tbody>
+                    <tr><td>住宅物业服务费</td><td><strong>1.50元/㎡·月</strong></td><td>按月</td><td>2024-01-01</td></tr>
+                    <tr><td>商铺物业服务费</td><td><strong>3.00元/㎡·月</strong></td><td>按季</td><td>2024-01-01</td></tr>
+                    <tr><td>地下车位服务费</td><td><strong>80元/个·月</strong></td><td>按月</td><td>2024-01-01</td></tr>
+                    <tr><td>生活垃圾清运费</td><td><strong>15元/户·月</strong></td><td>按月</td><td>2024-01-01</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="dp-section-title">收费政策依据</div>
+        <div class="dp-grid cols-1">
+            <div class="dp-item">
+                <div class="dp-label">收费政策依据</div>
+                <div class="dp-val long">德发改价格〔2023〕XX号、云发改价格〔2022〕XX号</div>
+            </div>
+            <div class="dp-item">
+                <div class="dp-label">政府指导价或业主大会决议依据</div>
+                <div class="dp-val long">德发改价格〔2023〕XX号文规定的政府指导价标准</div>
+            </div>
+        </div>
+
+        <div class="dp-section-title">合同中关于公共收益管理、使用、划转的约定条款</div>
+        <div class="dp-grid cols-1">
+            <div class="dp-item">
+                <div class="dp-val long">物业管理区域内共有部分产生的公共收益，按季度归集至业主公共账户，收益用于补充维修资金或业主大会决定的其他用途。每季度末公示一次收支情况。</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== Tab 2：服务履约情况 ===== -->
+    <div class="detail-panel" id="tab-2">
+        <div class="dp-section-title">物业共用部位、共用设施设备日常维护保养</div>
+        <div class="pub-file-list">
+            <div class="pub-file-item"><span class="file-icon">📄</span><span class="file-name">2025年度维护保养计划.pdf</span><span class="file-size">2.3MB</span><span class="file-view">查看</span></div>
+            <div class="pub-file-item"><span class="file-icon">📄</span><span class="file-name">2025年Q2维护保养落实记录.pdf</span><span class="file-size">2.1MB</span><span class="file-view">查看</span></div>
+        </div>
+
+        <div class="dp-section-title">公共秩序安保</div>
+        <div class="dp-grid">
+            <div class="dp-item">
+                <div class="dp-label">服务标准</div>
+                <div class="dp-val">24小时值班制度，主出入口设岗，外来人员登记管理</div>
+            </div>
+            <div class="dp-item">
+                <div class="dp-label">作业频次</div>
+                <div class="dp-val">24小时值班，每日巡逻不少于6次，夜间每2小时巡逻1次</div>
+            </div>
+        </div>
+        <div class="pub-file-list" style="margin-top:12px">
+            <div class="pub-file-item"><span class="file-icon">📄</span><span class="file-name">公共秩序安保日常检查记录.pdf</span><span class="file-size">1.5MB</span><span class="file-view">查看</span></div>
+            <div class="pub-file-item"><span class="file-icon">📄</span><span class="file-name">安保问题整改落实情况.pdf</span><span class="file-size">980KB</span><span class="file-view">查看</span></div>
+        </div>
+
+        <div class="dp-section-title">环境卫生保洁</div>
+        <div class="dp-grid">
+            <div class="dp-item">
+                <div class="dp-label">服务标准</div>
+                <div class="dp-val">公共区域无杂物、无积水、无异味，垃圾日产日清</div>
+            </div>
+            <div class="dp-item">
+                <div class="dp-label">作业频次</div>
+                <div class="dp-val">公共区域每日清扫2次，每周冲洗1次，垃圾桶每日清运1次</div>
+            </div>
+        </div>
+        <div class="pub-file-list" style="margin-top:12px">
+            <div class="pub-file-item"><span class="file-icon">📄</span><span class="file-name">环境卫生保洁日常检查记录.pdf</span><span class="file-size">1.8MB</span><span class="file-view">查看</span></div>
+            <div class="pub-file-item"><span class="file-icon">📄</span><span class="file-name">保洁问题整改落实情况.pdf</span><span class="file-size">756KB</span><span class="file-view">查看</span></div>
+        </div>
+
+        <div class="dp-section-title">园林绿化养护</div>
+        <div class="dp-grid">
+            <div class="dp-item">
+                <div class="dp-label">服务标准</div>
+                <div class="dp-val">草坪平整无杂草，灌木修剪整齐，乔木无枯枝病虫害</div>
+            </div>
+            <div class="dp-item">
+                <div class="dp-label">作业频次</div>
+                <div class="dp-val">每周养护1次，每月修剪1次，每季度施肥1次</div>
+            </div>
+        </div>
+        <div class="pub-file-list" style="margin-top:12px">
+            <div class="pub-file-item"><span class="file-icon">📄</span><span class="file-name">园林绿化养护日常检查记录.pdf</span><span class="file-size">1.2MB</span><span class="file-view">查看</span></div>
+            <div class="pub-file-item"><span class="file-icon">📄</span><span class="file-name">绿化问题整改落实情况.pdf</span><span class="file-size">680KB</span><span class="file-view">查看</span></div>
+        </div>
+    </div>
+
+    <!-- ===== Tab 3：专项设施设备维保信息 ===== -->
+    <div class="detail-panel" id="tab-3">
+        <div class="dp-section-title">设施设备维保单位信息</div>
+        <div class="pub-table-wrap">
+            <table class="pub-table">
+                <thead><tr><th>设备类别</th><th>维保单位名称</th><th>资质等级</th><th>联系方式</th><th>日常维保频次</th></tr></thead>
+                <tbody>
+                    <tr><td>电梯</td><td>德宏安达电梯维保有限公司</td><td>B级</td><td>0692-2211888</td><td>每15日1次</td></tr>
+                    <tr><td>消防</td><td>德宏宏安消防工程有限责任公司</td><td>二级</td><td>0692-2233666</td><td>每月1次</td></tr>
+                    <tr><td>安防监控</td><td>芒市安视电子科技有限公司</td><td>三级</td><td>0692-2288999</td><td>每季度1次</td></tr>
+                    <tr><td>二次供水</td><td>芒市清源供水设备服务有限公司</td><td>三级</td><td>0692-2277666</td><td>每半年1次</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="dp-section-title">年度安全检测报告</div>
+        <div class="pub-file-list">
+            <div class="pub-file-item"><span class="file-icon">📄</span><span class="file-name">2025年度电梯安全检测合格报告.pdf</span><span class="file-size">1.5MB</span><span class="file-view">查看</span></div>
+            <div class="pub-file-item"><span class="file-icon">📄</span><span class="file-name">2025年度消防设施检测报告.pdf</span><span class="file-size">2.1MB</span><span class="file-view">查看</span></div>
+        </div>
+
+        <div class="dp-section-title">维保费用支出概况</div>
+        <div class="pub-file-list">
+            <div class="pub-file-item"><span class="file-icon">📊</span><span class="file-name">2025年度设施设备维保费用支出明细.xlsx</span><span class="file-size">420KB</span><span class="file-view">查看</span></div>
+        </div>
+    </div>
+
+    <!-- ===== Tab 4：公共收益收支管理信息 ===== -->
+    <div class="detail-panel" id="tab-4">
+        <div class="dp-section-title">专用账户开设及资金划转管理</div>
+        <div class="dp-grid cols-1">
+            <div class="dp-item">
+                <div class="dp-label">公共收益专用账户</div>
+                <div class="dp-val long">已在云南芒市农村商业银行开设业主公共收益专户，账号：5300 0123 4560 0123 456</div>
+            </div>
+            <div class="dp-item">
+                <div class="dp-label">资金划转管理情况</div>
+                <div class="dp-val long">2025年Q1公共收益合计 ¥52,600.00，已全额划转至公共账户（2025年4月5日）</div>
+            </div>
+        </div>
+
+        <div class="dp-section-title">按季度公示收支明细（2025年Q1）</div>
+        <div class="pub-table-wrap">
+            <table class="pub-table">
+                <thead><tr><th>季度</th><th>收入项目</th><th>金额(元)</th><th>支出用途</th><th>列支金额(元)</th><th>凭证摘要</th></tr></thead>
+                <tbody>
+                    <tr><td>2025年Q1</td><td>广告收益</td><td>18,600.00</td><td>补充维修资金</td><td>18,600.00</td><td>电梯广告合同收入</td></tr>
+                    <tr><td>2025年Q1</td><td>场地租赁</td><td>22,000.00</td><td>小区设施维护</td><td>12,000.00</td><td>快递柜场地租赁费</td></tr>
+                    <tr><td>2025年Q1</td><td>车位经营</td><td>12,000.00</td><td>—</td><td>—</td><td>临时停车收入</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="dp-section-title">年度账务审计报告</div>
+        <div class="pub-file-list">
+            <div class="pub-file-item"><span class="file-icon">📄</span><span class="file-name">2024年度公共收益账务审计报告.pdf</span><span class="file-size">1.8MB</span><span class="file-view">查看</span></div>
+        </div>
+
+        <div class="dp-section-title">公共收益使用方案及业主表决情况</div>
+        <div class="dp-grid cols-1">
+            <div class="dp-item">
+                <div class="dp-val long">2025年度公共收益使用方案经业主大会表决通过（同意率87%），主要用于补充维修资金（60%）及小区公共设施改善（40%）。</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== Tab 5：车位车库管理使用信息 ===== -->
+    <div class="detail-panel" id="tab-5">
+        <div class="dp-section-title">车位概况</div>
+        <div class="stat-row">
+            <div class="stat-box parking">
+                <div class="stat-num">320</div>
+                <div class="stat-label">车位总数量（个）</div>
+            </div>
+            <div class="stat-box parking">
+                <div class="stat-num">285</div>
+                <div class="stat-label">实际使用数量（个）</div>
+            </div>
+            <div class="stat-box parking">
+                <div class="stat-num">35</div>
+                <div class="stat-label">空余数量（个）</div>
+            </div>
+            <div class="stat-box parking">
+                <div class="stat-num">89.1%</div>
+                <div class="stat-label">车位使用率</div>
+            </div>
+        </div>
+
+        <div class="dp-section-title">车位详细信息</div>
+        <div class="dp-grid">
+            <div class="dp-item">
+                <div class="dp-label">产权归属性质</div>
+                <div class="dp-val">开发商产权</div>
+            </div>
+            <div class="dp-item">
+                <div class="dp-label">可租数量</div>
+                <div class="dp-val">86 个</div>
+            </div>
+            <div class="dp-item">
+                <div class="dp-label">可售数量</div>
+                <div class="dp-val">120 个</div>
+            </div>
+        </div>
+
+        <div class="dp-section-title">停车收费标准</div>
+        <div class="dp-grid">
+            <div class="dp-item">
+                <div class="dp-label">车位租赁收费标准</div>
+                <div class="dp-val">地下车位 350元/月，地面车位 150元/月</div>
+            </div>
+            <div class="dp-item">
+                <div class="dp-label">临时停车收费标准</div>
+                <div class="dp-val">首小时免费，后续 3元/小时，24小时封顶 30元</div>
+            </div>
+        </div>
+
+        <div class="dp-section-title">车位分配管理规则</div>
+        <div class="dp-grid cols-1">
+            <div class="dp-item">
+                <div class="dp-val long">按照"先到先得、业主优先"原则分配。产权车位由产权人优先使用；人防车位和共有车位面向小区全体业主出租，每位业主限租1个。车位租赁合同一年一签，到期后按排队顺序轮换。</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== Tab 6：房屋装饰装修管理信息 ===== -->
+    <div class="detail-panel" id="tab-6">
+        <div class="dp-section-title">装修申报登记流程及办理要件</div>
+        <div class="dp-grid cols-1">
+            <div class="dp-item">
+                <div class="dp-label">装修申报登记流程</div>
+                <div class="dp-val long">业主提交装修申请 → 物业审核（3个工作日）→ 签订装修管理协议 → 缴纳装修保证金（2000元）→ 开具装修许可证 → 施工 → 竣工验收 → 退还保证金</div>
+            </div>
+            <div class="dp-item">
+                <div class="dp-label">办理要件</div>
+                <div class="dp-val long">1. 装修申请表 2. 业主身份证复印件 3. 房屋权属证明 4. 装修施工方案及图纸 5. 施工单位资质证书</div>
+            </div>
+        </div>
+
+        <div class="dp-section-title">房屋结构安全禁止拆改行为</div>
+        <div class="dp-grid cols-1">
+            <div class="dp-item">
+                <div class="dp-val long">严禁拆改承重墙体、梁、柱、楼板；严禁改变房屋使用性质；严禁开挖地下空间；严禁拆除连接阳台的砖、混凝土墙体</div>
+            </div>
+        </div>
+
+        <div class="dp-section-title">装修管理禁止性规定</div>
+        <div class="dp-grid cols-1">
+            <div class="dp-item">
+                <div class="dp-val long">施工时间限制（工作日8:00-12:00、14:00-18:00）；禁止违规改动水电燃气管道；禁止未批先建、擅自扩大装修范围</div>
+            </div>
+        </div>
+
+        <div class="dp-section-title">日常装修巡查制度</div>
+        <div class="dp-grid cols-1">
+            <div class="dp-item">
+                <div class="dp-val long">装修期间每日巡查不少于1次，重点检查结构安全、施工规范、噪音控制。巡查记录实时上传系统。</div>
+            </div>
+        </div>
+
+        <div class="dp-section-title">违规拆改行为劝阻、制止及上报处置机制</div>
+        <div class="dp-grid cols-1">
+            <div class="dp-item">
+                <div class="dp-val long">发现违规拆改 → 现场劝阻并拍照取证 → 下发整改通知书（限期3日）→ 逾期未整改上报住建部门 → 配合行政执法</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== Tab 7：增值服务经营信息 ===== -->
+    <div class="detail-panel" id="tab-7">
+        <div class="dp-section-title">增值服务项目一览</div>
+        <div class="pub-table-wrap">
+            <table class="pub-table">
+                <thead><tr><th>服务类别</th><th>服务内容</th><th>服务标准</th><th>收费标准</th><th>服务提供主体</th></tr></thead>
+                <tbody>
+                    <tr><td>家政服务</td><td>日常保洁、开荒保洁、家电清洗</td><td>专业培训人员上门服务</td><td>80~200元/次</td><td>德宏宏鑫物业服务有限公司</td></tr>
+                    <tr><td>代收代缴</td><td>水费、电费、燃气费代缴</td><td>每月1~5日统一代扣</td><td>免费服务</td><td>德宏宏鑫物业服务有限公司</td></tr>
+                    <tr><td>养老服务</td><td>独居老人关怀、助餐服务</td><td>每周上门关怀不少于1次</td><td>免费（公益性质）</td><td>德宏宏鑫物业服务有限公司</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- ===== Tab 8：住宅专项维修资金相关信息 ===== -->
+    <div class="detail-panel" id="tab-8">
+        <div class="dp-section-title">住宅专项维修资金年度情况（2025年度）</div>
+        <div class="stat-row">
+            <div class="stat-box income">
+                <div class="stat-num">285,600</div>
+                <div class="stat-label">年度收入总额（元）</div>
+            </div>
+            <div class="stat-box expense">
+                <div class="stat-num">131,700</div>
+                <div class="stat-label">年度支出总额（元）</div>
+            </div>
+            <div class="stat-box balance">
+                <div class="stat-num">153,900</div>
+                <div class="stat-label">年度结余（元）</div>
+            </div>
+            <div class="stat-box usage">
+                <div class="stat-num">53.9%</div>
+                <div class="stat-label">资金使用率</div>
+            </div>
+        </div>
+
+        <div class="dp-section-title">维修项目明细</div>
+        <div class="pub-table-wrap">
+            <table class="pub-table">
+                <thead><tr><th>项目名称</th><th>维修事由</th><th>业主表决情况</th><th>使用金额</th><th>施工进度</th><th>验收结果</th></tr></thead>
+                <tbody>
+                    <tr>
+                        <td>5号楼电梯大修</td>
+                        <td>曳引机老化，存在安全隐患</td>
+                        <td>同意率92%（已达标）</td>
+                        <td>¥86,500</td>
+                        <td><span style="color:#d97706;font-weight:600">施工中</span></td>
+                        <td>—</td>
+                    </tr>
+                    <tr>
+                        <td>屋面防水维修</td>
+                        <td>3号楼屋面大面积渗水</td>
+                        <td>同意率88%（已达标）</td>
+                        <td>¥45,200</td>
+                        <td><span style="color:#059669;font-weight:600">已完工</span></td>
+                        <td>验收合格</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="dp-section-title">资金使用台账</div>
+        <div class="pub-file-list">
+            <div class="pub-file-item"><span class="file-icon">📊</span><span class="file-name">2025年度住宅专项维修资金使用明细台账.xlsx</span><span class="file-size">680KB</span><span class="file-view">查看</span></div>
+        </div>
+    </div>
+
+</div>
+</div><!-- /#detail-view -->
+
+<script>
+// ===== 小区列表与详情切换 =====
+function showDetail(id) {
+    document.getElementById('list-view').style.display = 'none';
+    document.getElementById('detail-view').style.display = 'block';
+    switchTab(0);
+    window.scrollTo({top: 0, behavior: 'smooth'});
+}
+function showList() {
+    document.getElementById('detail-view').style.display = 'none';
+    document.getElementById('list-view').style.display = 'block';
+    window.scrollTo({top: 0, behavior: 'smooth'});
+}
+
+// 若URL带 #detail 或 #detail-tabN 则默认打开详情视图并定位到指定Tab（便于预览）
+if (window.location.hash && window.location.hash.indexOf('#detail') === 0) {
+    showDetail('preview');
+    var tabMatch = window.location.hash.match(/tab(\d+)/);
+    if (tabMatch) {
+        switchTab(parseInt(tabMatch[1], 10));
+    }
+}
+
+// ===== Tab切换 =====
+function switchTab(idx) {
+    var tabs = document.querySelectorAll('.module-tab');
+    var panels = document.querySelectorAll('.detail-panel');
+    tabs.forEach(function(t, i) {
+        t.classList.toggle('active', i === idx);
+    });
+    panels.forEach(function(p, i) {
+        p.classList.toggle('active', i === idx);
+    });
+}
+
+// ===== 搜索筛选 =====
+function filterCommunities() {
+    var keyword = document.getElementById('search-input').value.trim().toLowerCase();
+    var area = document.getElementById('filter-area').value;
+    var cards = document.querySelectorAll('.community-card');
+    var count = 0;
+    cards.forEach(function(card) {
+        var name = card.querySelector('.community-name').textContent.toLowerCase();
+        var cardArea = card.getAttribute('data-area');
+        var matchKw = !keyword || name.includes(keyword);
+        var matchAr = !area || cardArea === area;
+        var show = matchKw && matchAr;
+        card.style.display = show ? '' : 'none';
+        if (show) count++;
+    });
+    document.getElementById('result-count').textContent = '共 ' + count + ' 个小区';
+}
+</script>
+
+<!-- Footer -->
+<footer class="footer">
+    <div class="footer-inner">
+        <div class="footer-simple">
+            <div class="footer-simple-row">
+                <span>德宏傣族景颇族自治州住房和城乡建设局</span>
+                <span class="footer-simple-divider">|</span>
+                <span>技术支持：德宏州智慧物业管理平台建设组</span>
+            </div>
+            <div class="footer-simple-row">
+                <span>地址：德宏州芒市</span>
+                <span class="footer-simple-divider">|</span>
+                <span>联系电话：0692-XXXXXXXX</span>
+                <span class="footer-simple-divider">|</span>
+                <span>邮编：678400</span>
+            </div>
+        </div>
+    </div>
+</footer>
+
+</body>
+</html>
