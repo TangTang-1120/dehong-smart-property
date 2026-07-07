@@ -27,23 +27,28 @@ function git(cmd) {
   execSync(cmd, { env: gitEnv(), stdio: 'inherit' });
 }
 
-async function api(method, url, token, body) {
-  const res = await fetch(url, {
-    method,
-    headers: {
-      Authorization: `Bearer ${token}`,
-      Accept: 'application/vnd.github+json',
-      'Content-Type': 'application/json',
-    },
-    body: body ? JSON.stringify(body) : undefined,
-  });
-  const text = await res.text();
+function api(method, url, token, body) {
+  const args = [
+    '-s', '-w', '\\n__HTTP__%{http_code}',
+    '-H', `Authorization: Bearer ${token}`,
+    '-H', 'Accept: application/vnd.github+json',
+    '-X', method,
+  ];
+  if (body) {
+    args.push('-H', 'Content-Type: application/json', '-d', JSON.stringify(body));
+  }
+  args.push(url);
+
+  const out = execSync(`curl ${args.map(a => `'${a.replace(/'/g, "'\\''")}'`).join(' ')}`, { encoding: 'utf8' });
+  const idx = out.lastIndexOf('__HTTP__');
+  const status = parseInt(out.slice(idx + 8).trim(), 10);
+  const text = out.slice(0, idx).trim();
   let data = {};
   try { data = text ? JSON.parse(text) : {}; } catch {}
-  return { status: res.status, data };
+  return { status, data };
 }
 
-async function main() {
+function main() {
   const { user, token } = getCreds();
   console.log('>>> GitHub 用户:', user);
 
@@ -55,43 +60,45 @@ async function main() {
   }
 
   const repoUrl = `https://api.github.com/repos/${user}/${REPO_NAME}`;
-  let check = await api('GET', repoUrl, token);
+  const check = api('GET', repoUrl, token);
 
   if (check.status === 404) {
     console.log('>>> 创建仓库...');
-    const created = await api('POST', 'https://api.github.com/user/repos', token, {
+    const created = api('POST', 'https://api.github.com/user/repos', token, {
       name: REPO_NAME,
       description: '德宏州智慧物业管理平台静态页面',
       private: false,
     });
     if (created.status !== 201) {
-      throw new Error(`创建仓库失败 (${created.status}): ${created.data.message || '未知错误'}`);
+      throw new Error(`创建仓库失败 (${created.status}): ${created.data.message || JSON.stringify(created.data)}`);
     }
     console.log('>>> 仓库创建成功');
   } else if (check.status === 200) {
     console.log('>>> 仓库已存在');
   } else {
-    throw new Error(`检查仓库失败 (${check.status}): ${check.data.message || '未知错误'}`);
+    throw new Error(`检查仓库失败 (${check.status}): ${check.data.message || JSON.stringify(check.data)}`);
   }
 
   console.log('>>> 推送到 GitHub...');
   execSync(`git push https://x-access-token:${token}@github.com/${user}/${REPO_NAME}.git HEAD:main --force`, { env: gitEnv(), stdio: 'inherit' });
 
   console.log('>>> 启用 GitHub Pages...');
-  let pages = await api('POST', `${repoUrl}/pages`, token, { source: { branch: 'main', path: '/' } });
+  const pages = api('POST', `${repoUrl}/pages`, token, { source: { branch: 'main', path: '/' } });
   if (pages.status !== 201 && pages.status !== 409) {
-    await api('PUT', `${repoUrl}/pages`, token, { source: { branch: 'main', path: '/' } });
+    api('PUT', `${repoUrl}/pages`, token, { source: { branch: 'main', path: '/' } });
   }
 
   console.log('\n==========================================');
   console.log('部署完成！');
   console.log(`仓库地址: https://github.com/${user}/${REPO_NAME}`);
-  console.log(`预览地址: https://${user}.github.io/${REPO_NAME}/`);
+  console.log(`预览地址: https://${user.toLowerCase()}.github.io/${REPO_NAME}/`);
   console.log('（Pages 可能需要 1-2 分钟生效）');
   console.log('==========================================');
 }
 
-main().catch(err => {
+try {
+  main();
+} catch (err) {
   console.error('\n部署失败:', err.message);
   process.exit(1);
-});
+}
