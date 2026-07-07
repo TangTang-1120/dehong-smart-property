@@ -3,78 +3,71 @@ set -euo pipefail
 
 PROJECT_DIR="/Users/tangtang/Desktop/德宏智慧物业平台"
 REPO_NAME="dehong-smart-property"
-GH_BIN="$HOME/.local/bin/gh"
-GH_VERSION="2.74.2"
-GH_URL="https://github.com/cli/cli/releases/download/v${GH_VERSION}/gh_${GH_VERSION}_macOS_arm64.zip"
+GIT_DIR="$HOME/.dehong-smart-property.git"
 
-mkdir -p "$HOME/.local/bin"
+CREDS=$(printf "protocol=https\nhost=github.com\n\n" | git credential-osxkeychain get)
+USER=$(echo "$CREDS" | awk -F= '/^username=/{print $2}')
+TOKEN=$(echo "$CREDS" | awk -F= '/^password=/{print $2}')
 
-if [ ! -x "$GH_BIN" ]; then
-  echo ">>> 下载 GitHub CLI..."
-  TMP_ZIP=$(mktemp /tmp/gh.XXXXXX.zip)
-  curl -fsSL "$GH_URL" -o "$TMP_ZIP"
-  TMP_DIR=$(mktemp -d /tmp/gh.XXXXXX)
-  unzip -q "$TMP_ZIP" -d "$TMP_DIR"
-  cp "$TMP_DIR/gh_${GH_VERSION}_macOS_arm64/bin/gh" "$GH_BIN"
-  chmod +x "$GH_BIN"
-  rm -rf "$TMP_ZIP" "$TMP_DIR"
+if [ -z "$USER" ] || [ -z "$TOKEN" ]; then
+  echo "错误：未找到 GitHub 凭据，请先登录 GitHub Desktop 或运行 gh auth login"
+  exit 1
 fi
 
-export PATH="$HOME/.local/bin:$PATH"
-echo ">>> GitHub CLI: $($GH_BIN --version)"
+echo ">>> GitHub 用户: $USER"
 
+if [ ! -d "$GIT_DIR" ]; then
+  git init "$GIT_DIR"
+fi
+
+export GIT_DIR="$GIT_DIR"
+export GIT_WORK_TREE="$PROJECT_DIR"
 cd "$PROJECT_DIR"
 
-if [ ! -d .git ]; then
-  echo ">>> 初始化 Git 仓库..."
-  git init -b main
-fi
-
 git add -A
-if git diff --cached --quiet; then
-  echo ">>> 没有新的变更需要提交"
+if ! git diff --cached --quiet; then
+  git -c user.name="tangtang" -c user.email="tangtang@users.noreply.github.com" \
+    commit -m "Initial commit: 德宏州智慧物业管理平台静态页面"
+fi
+
+echo ">>> 检查/创建仓库..."
+VIEW_CODE=$(curl -fsSL -o /tmp/view_repo.json -w "%{http_code}" \
+  -H "Authorization: token $TOKEN" \
+  "https://api.github.com/repos/${USER}/${REPO_NAME}" || echo "000")
+
+if [ "$VIEW_CODE" = "404" ]; then
+  curl -fsSL -H "Authorization: token $TOKEN" \
+    -H "Accept: application/vnd.github+json" \
+    -X POST "https://api.github.com/user/repos" \
+    -d "{\"name\":\"$REPO_NAME\",\"description\":\"德宏州智慧物业管理平台静态页面\",\"private\":false}" \
+    | python3 -c "import sys,json; d=json.load(sys.stdin); print('已创建:', d.get('html_url', d.get('message')))"
+elif [ "$VIEW_CODE" = "200" ]; then
+  echo ">>> 仓库已存在"
 else
-  git commit -m "$(cat <<'EOF'
-Initial commit: 德宏州智慧物业管理平台静态页面
-
-包含物业公示查阅页面及相关静态资源。
-EOF
-)"
+  echo ">>> 警告：无法确认仓库状态 (HTTP $VIEW_CODE)，继续尝试推送..."
 fi
 
-echo ">>> 检查 GitHub 登录状态..."
-if ! $GH_BIN auth status >/dev/null 2>&1; then
-  echo ">>> 需要登录 GitHub，请在浏览器中完成授权..."
-  $GH_BIN auth login -h github.com -p https -w
-fi
-
-GITHUB_USER=$($GH_BIN api user -q .login)
-echo ">>> 当前 GitHub 用户: $GITHUB_USER"
-
-if $GH_BIN repo view "$GITHUB_USER/$REPO_NAME" >/dev/null 2>&1; then
-  echo ">>> 仓库已存在，直接推送..."
-  git remote remove origin 2>/dev/null || true
-  git remote add origin "https://github.com/$GITHUB_USER/$REPO_NAME.git"
-else
-  echo ">>> 创建 GitHub 仓库..."
-  $GH_BIN repo create "$REPO_NAME" --public --source=. --remote=origin --push --description "德宏州智慧物业管理平台静态页面"
-fi
-
-git push -u origin main
+echo ">>> 推送到 GitHub..."
+git push "https://x-access-token:${TOKEN}@github.com/${USER}/${REPO_NAME}.git" HEAD:main --force
 
 echo ">>> 启用 GitHub Pages..."
-$GH_BIN api "repos/$GITHUB_USER/$REPO_NAME/pages" -X POST \
-  -f build_type=legacy \
-  -f source[branch]=main \
-  -f source[path]=/ 2>/dev/null || \
-$GH_BIN api "repos/$GITHUB_USER/$REPO_NAME/pages" -X PUT \
-  -f build_type=legacy \
-  -f source[branch]=main \
-  -f source[path]=/
+PAGES_CODE=$(curl -fsSL -o /tmp/pages.json -w "%{http_code}" \
+  -H "Authorization: token $TOKEN" \
+  -H "Accept: application/vnd.github+json" \
+  -X POST "https://api.github.com/repos/${USER}/${REPO_NAME}/pages" \
+  -d '{"source":{"branch":"main","path":"/"}}' || echo "000")
+
+if [ "$PAGES_CODE" != "201" ] && [ "$PAGES_CODE" != "409" ]; then
+  curl -fsSL -H "Authorization: token $TOKEN" \
+    -H "Accept: application/vnd.github+json" \
+    -X PUT "https://api.github.com/repos/${USER}/${REPO_NAME}/pages" \
+    -d '{"source":{"branch":"main","path":"/"}}' >/tmp/pages.json || true
+fi
 
 echo ""
 echo "=========================================="
 echo "部署完成！"
-echo "仓库地址: https://github.com/$GITHUB_USER/$REPO_NAME"
-echo "预览地址: https://$GITHUB_USER.github.io/$REPO_NAME/"
+echo "仓库地址: https://github.com/${USER}/${REPO_NAME}"
+echo "预览地址: https://${USER}.github.io/${REPO_NAME}/"
+echo "（Pages 可能需要 1-2 分钟生效）"
 echo "=========================================="
