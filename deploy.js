@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-const { execSync } = require('child_process');
+const { execFileSync, execSync } = require('child_process');
 const fs = require('fs');
 const https = require('https');
 const path = require('path');
@@ -38,8 +38,8 @@ function gitEnv(useProxy = false) {
   return useProxy ? { ...process.env, ...base } : cleanEnv(base);
 }
 
-function git(cmd, useProxy = false) {
-  execSync(cmd, { env: gitEnv(useProxy), stdio: 'inherit' });
+function git(cmd) {
+  execFileSync('git', cmd.split(' ').filter(Boolean), { env: gitEnv(false), stdio: 'inherit' });
 }
 
 function redact(msg, token) {
@@ -60,19 +60,20 @@ function testNetwork() {
 }
 
 function gitPush(user, token, useProxy) {
-  const auth = Buffer.from(`x-access-token:${token}`).toString('base64');
-  const proxyCfg = useProxy ? '' : '-c http.proxy= -c https.proxy= ';
-  const cmd = [
-    proxyCfg + 'git',
-    '-c', `http.extraHeader=Authorization: Basic ${auth}`,
+  const args = [
+  ];
+  if (!useProxy) {
+    args.push('-c', 'http.proxy=', '-c', 'https.proxy=');
+  }
+  args.push(
     '-c', 'http.lowSpeedLimit=1000',
     '-c', 'http.lowSpeedTime=300',
     'push', '--progress',
-    `https://github.com/${user}/${REPO_NAME}.git`,
+    `https://x-access-token:${token}@github.com/${user}/${REPO_NAME}.git`,
     'HEAD:main', '--force',
-  ].join(' ');
+  );
 
-  execSync(cmd, { env: gitEnv(useProxy), stdio: 'inherit', timeout: 600000 });
+  execFileSync('git', args, { env: gitEnv(useProxy), stdio: 'inherit', timeout: 600000 });
 }
 
 function api(method, url, token, body) {
@@ -122,17 +123,21 @@ async function main() {
 
   if (!fs.existsSync(GIT_DIR)) {
     console.log('>>> 初始化 Git...');
-    execSync(`git init "${GIT_DIR}"`, { env: gitEnv(false) });
+    execFileSync('git', ['init', GIT_DIR], { env: gitEnv(false) });
   }
 
   console.log('>>> 提交本地更改...');
-  git('git add -A', false);
+  execFileSync('git', ['add', '-A'], { env: gitEnv(false), stdio: 'inherit' });
   try {
-    git('git diff --cached --quiet', false);
+    execFileSync('git', ['diff', '--cached', '--quiet'], { env: gitEnv(false), stdio: 'inherit' });
     console.log('>>> 无新更改');
   } catch {
     const msg = `更新: 德宏州智慧物业管理平台 ${new Date().toISOString().slice(0, 10)}`;
-    git(`git -c user.name=tangtang -c user.email=tangtang@users.noreply.github.com commit -m "${msg}"`, false);
+    execFileSync('git', [
+      '-c', 'user.name=tangtang',
+      '-c', 'user.email=tangtang@users.noreply.github.com',
+      'commit', '-m', msg,
+    ], { env: gitEnv(false), stdio: 'inherit' });
   }
 
   console.log('>>> 推送到 GitHub（约 71MB，首次上传可能需要 2-5 分钟）...');
@@ -152,7 +157,7 @@ async function main() {
       break;
     } catch (err) {
       lastErr = err;
-      console.log(`>>> ${mode.label}失败，${mode === modes[0] ? '换另一种方式重试' : '请检查网络'}`);
+      console.log(`>>> ${mode.label}失败${mode === modes[0] ? '，换另一种方式重试' : ''}`);
     }
   }
 
