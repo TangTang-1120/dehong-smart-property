@@ -55,12 +55,22 @@
         /* Hero Section */
         .hero {
             margin-top: 60px;
-            background: url('banner-bg-dehong.jpg') center center / cover no-repeat;
-            min-height: 480px;
             position: relative;
             overflow: hidden;
             display: flex;
             align-items: center;
+            min-height: 442px;
+            background: #e8f4fc;
+        }
+        .hero-banner {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center center;
+            z-index: 0;
+            display: block;
         }
         .hero-inner {
             max-width: 1440px;
@@ -1986,13 +1996,7 @@
 
     <!-- Hero Section -->
     <section class="hero" id="home">
-        <div class="hero-bubbles">
-            <div class="bubble bubble-1"></div>
-            <div class="bubble bubble-2"></div>
-            <div class="bubble bubble-3"></div>
-            <div class="bubble bubble-4"></div>
-            <div class="bubble bubble-5"></div>
-        </div>
+        <img class="hero-banner" src="banner-hero-new.jpg" alt="德宏州智慧物业服务管理平台">
         <div class="hero-inner">
             <div class="hero-content">
                 <span class="hero-badge">
