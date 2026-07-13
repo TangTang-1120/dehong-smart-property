@@ -2,11 +2,11 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=1440, initial-scale=1.0">
 <title>物业公示查阅 - 德宏州智慧物业管理平台</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
-body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;background:#fff;color:#333;min-height:100vh;padding-top:60px}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;background:#fff;color:#333;min-height:100vh;padding-top:60px;min-width:1200px;overflow-x:auto}
 
 /* ===== 顶部导航 - 统一首页规范 ===== */
 .header{position:fixed;top:0;left:0;right:0;background:#fff;z-index:1000;border-bottom:1px solid #f0f0f0}
@@ -43,7 +43,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Micr
 .result-count{font-size:13px;color:#999;white-space:nowrap;flex-shrink:0}
 
 /* ===== 小区卡片列表 ===== */
-.community-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:24px}
+.community-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
 .community-card{background:#fff;border-radius:16px;border:1px solid #e8ecf0;box-shadow:0 1px 4px rgba(0,0,0,.04);transition:all .35s cubic-bezier(.4,0,.2,1);cursor:pointer;overflow:hidden}
 .community-card:hover{transform:translateY(-4px);box-shadow:0 16px 48px rgba(0,0,0,.08);border-color:#d0d5dd}
 .community-card-head{padding:24px 28px;display:flex;align-items:flex-start;gap:20px}
@@ -184,45 +184,6 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Micr
 .footer-simple-divider{display:inline-block;margin:0 12px;color:rgba(255,255,255,0.3);user-select:none}
 .footer-bottom{display:none}
 .footer-grid{display:none}
-
-/* ===== 响应式 ===== */
-@media (max-width:1024px){
-    .detail-head{flex-direction:column}
-    .detail-head-meta{gap:12px}
-    .community-grid{grid-template-columns:repeat(2,1fr);gap:20px}
-}
-@media (max-width:768px){
-    .header-sub{display:none}
-    .page-wrap{padding:24px 16px}
-    .page-head{padding:24px 20px;border-radius:12px}
-    .page-title{font-size:22px}
-    .community-grid{grid-template-columns:1fr}
-    .community-card-head{padding:20px}
-    .community-image{width:80px;height:80px}
-    .community-info-top{flex-direction:column;gap:6px}
-    .update-badge{padding-top:0}
-    .community-name{font-size:18px}
-    .community-card-body{padding:0 20px 20px}
-    .community-card-footer{padding:14px 20px}
-    .module-tags{grid-template-columns:repeat(2,1fr);gap:8px}
-    .module-tag{font-size:12px;padding:6px 8px}
-    .detail-head{flex-direction:column;padding:24px}
-    .detail-head-image{width:100%;height:260px}
-    .detail-head-top{flex-direction:column;gap:8px}
-    .detail-head-update{text-align:left}
-    .detail-pub-info{text-align:left}
-    .stat-row{grid-template-columns:repeat(2,1fr)}
-    .dp-grid{grid-template-columns:1fr}
-    .dp-grid.cols-3{grid-template-columns:1fr}
-    .footer-simple-row{flex-direction:column;gap:2px}
-    .footer-simple-divider{display:none}
-}
-@media (max-width:640px){
-    .community-grid{grid-template-columns:1fr;gap:16px}
-    .stat-row{grid-template-columns:1fr 1fr}
-    .module-tags{grid-template-columns:repeat(2,1fr)}
-    .detail-head-bottom{flex-direction:column;align-items:flex-start;gap:12px}
-}
 </style>
 </head>
 <body>

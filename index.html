@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=1440, initial-scale=1.0">
     <title>德宏州智慧物业服务管理平台 - 官方</title>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -11,6 +11,8 @@
             background: #fff;
             color: #333;
             line-height: 1.6;
+            min-width: 1200px;
+            overflow-x: auto;
         }
         
         /* Header */
@@ -798,83 +800,6 @@
             letter-spacing: 4px;
             text-shadow: 0 2px 4px rgba(0,0,0,0.3);
             line-height: 1;
-        }
-
-        @media (max-width: 1024px) {
-            .role-entry-grid {
-                flex-direction: column;
-                height: auto;
-                gap: 12px;
-            }
-            .role-card {
-                height: 190px;
-                flex: none !important;
-            }
-            .role-card:first-child,
-            .role-entry-grid:hover .role-card,
-            .role-entry-grid:hover .role-card:hover {
-                flex: none !important;
-            }
-            .role-expanded {
-                opacity: 1;
-                visibility: visible;
-                flex-direction: row;
-                text-align: left;
-                padding: 24px;
-                align-items: center;
-                justify-content: flex-start;
-                gap: 20px;
-            }
-            .role-collapsed {
-                opacity: 0;
-                visibility: hidden;
-            }
-            .role-hex-badge {
-                width: 60px;
-                height: 60px;
-                margin-bottom: 0;
-                flex-shrink: 0;
-            }
-            .role-hex-icon {
-                width: 24px;
-                height: 24px;
-            }
-            .role-expanded h3 {
-                font-size: 20.0px;
-            }
-            .role-divider {
-                margin: 10px 0;
-            }
-            .role-expanded p {
-                max-width: 100%;
-                font-size: 14.0px;
-            }
-        }
-        @media (max-width: 640px) {
-            .role-card {
-                height: 170px;
-            }
-            .role-expanded {
-                padding: 18px;
-                gap: 14px;
-            }
-            .role-expanded h3 {
-                font-size: 18.0px;
-            }
-            .role-hex-badge {
-                width: 52px;
-                height: 52px;
-            }
-            .role-hex-icon {
-                width: 22px;
-                height: 22px;
-            }
-            .role-divider {
-                margin: 8px 0;
-            }
-            .role-expanded p {
-                font-size: 13.0px;
-            }
         }
 
         /* Feature Section */
@@ -1989,15 +1914,6 @@
             transition: all 0.3s ease, transform 0.2s ease;
         }
 
-        @media (max-width: 768px) {
-            .publicity-row,
-            .info-public-grid,
-            .system-services-grid { grid-template-columns: 1fr; }
-            .publicity-tags { max-width: 100%; justify-content: flex-start; margin-top: 12px; }
-            .publicity-card-head { flex-wrap: wrap; }
-            .qr-float { right: 16px; bottom: 16px; }
-            .qr-float-panel { right: -10px; }
-        }
         
         /* CTA Section - 红色中国风横幅 */
         .cta {
@@ -2054,38 +1970,6 @@
         }
         .footer-bottom {
             display: none;
-        }
-        
-        /* Responsive */
-        @media (max-width: 1024px) {
-            .hero-inner { flex-direction: column; text-align: center; }
-            .hero-content { text-align: center; max-width: 100%; }
-            .products-grid, .bulletin-row-grid { grid-template-columns: repeat(2, 1fr); }
-            .bulletin-row { padding: 24px 20px; }
-            .feature-grid { grid-template-columns: 1fr; }
-            .solutions-grid { grid-template-columns: 1fr; }
-            .footer-grid { display: none; }
-            .hero-title { font-size: 38.0px; }
-        }
-        @media (max-width: 640px) {
-            .products-grid, .bulletin-row-grid { grid-template-columns: 1fr; }
-            .bulletin-row { padding: 20px 16px; }
-            .feature-block { flex-direction: column; }
-            .feature-number { font-size: 72.0px; }
-            .partners-grid { gap: 12px; }
-            .partner-logo { padding: 10px 16px; font-size: 14.0px; }
-            .footer-simple-row {
-                display: flex;
-                flex-wrap: wrap;
-                justify-content: center;
-                gap: 0;
-                font-size: 14.0px;
-                margin-bottom: 12px;
-            }
-            .footer-simple-row span {
-                margin: 0 8px;
-            }
-            .footer-simple-divider { display: none; }
         }
     </style>
 </head>
